@@ -180,3 +180,28 @@ jobs:
           path: artifacts/audit/
           if-no-files-found: ignore
           retention-days: 14
+
+  quality-gate:
+    name: Portfolio quality gate
+    if: always()
+    needs: [verify, visual, browser, accessibility, performance]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require every validation job to pass
+        env:
+          VERIFY_RESULT: ${{ needs.verify.result }}
+          VISUAL_RESULT: ${{ needs.visual.result }}
+          BROWSER_RESULT: ${{ needs.browser.result }}
+          ACCESSIBILITY_RESULT: ${{ needs.accessibility.result }}
+          PERFORMANCE_RESULT: ${{ needs.performance.result }}
+        run: |
+          set -euo pipefail
+          printf 'Static checks: %s\\nVisual regression: %s\\nBrowser behavior: %s\\nAccessibility: %s\\nLighthouse: %s\\n' \\
+            "$VERIFY_RESULT" "$VISUAL_RESULT" "$BROWSER_RESULT" "$ACCESSIBILITY_RESULT" "$PERFORMANCE_RESULT"
+          for result in "$VERIFY_RESULT" "$VISUAL_RESULT" "$BROWSER_RESULT" "$ACCESSIBILITY_RESULT" "$PERFORMANCE_RESULT"; do
+            if [ "$result" != "success" ]; then
+              echo "::error::Portfolio validation failed or was skipped."
+              exit 1
+            fi
+          done
+          echo "All portfolio quality checks passed."
