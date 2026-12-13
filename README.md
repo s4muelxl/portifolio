@@ -60,7 +60,7 @@ npm run check:css
 npm run typecheck
 ```
 
-Os testes cobrem formatos monetários, limites, quantidades fracionadas, arredondamento, exportação UTF-8, galeria, integridade dos diagramas e ausência de links públicos para os dois repositórios privados. A verificação estática valida conteúdo essencial, recursos e âncoras e mantém um orçamento de 110 kB para CSS e JavaScript locais, incluindo os módulos de interação.
+Os testes cobrem formatos monetários, limites, quantidades fracionadas, arredondamento, exportação UTF-8, galeria, integridade dos diagramas e ausência de links públicos para os dois repositórios privados. A verificação estática valida conteúdo essencial, recursos e âncoras e mantém um orçamento de 120 kB para CSS e JavaScript locais, incluindo `menu-refinement.css` e todos os módulos de interação.
 
 Para alterar a demonstração ou os painéis técnicos, edite os componentes/dados e execute:
 
@@ -81,7 +81,7 @@ O runner é Ubuntu 24.04, fixado para evitar mudanças implícitas de sistema op
 - `scripts/case-reading.mjs` verifica os cinco cases em quatro larguras, abertura por teclado, links de evidência, reflow e leitura sem JavaScript, com capturas dos resumos e detalhes para revisão.
 - `scripts/navigation-stability.mjs` testa a altura do cabeçalho antes/depois da chegada do módulo, links sem JavaScript, foco ao cruzar o breakpoint e retorno do foco após download, em Chromium/WebKit.
 - Os testes de navegador também cobrem erro de imagem no lightbox, modo inicial inválido, economia de dados e ausência de requisições ao Google Fonts.
-- CSS/JavaScript locais: aproximadamente 116 kB de fonte publicada, incluindo `menu-refinement.css` e os módulos de interação. A folha consolidada substitui três requisições CSS por uma, preservando a ordem da cascata. Execute `scripts/check-site.py` para o inventário exato e gzip estimado.
+- CSS/JavaScript locais: aproximadamente 116 kB de fonte publicada, incluindo `menu-refinement.css` e os módulos de interação. A folha principal consolida os estilos estruturais; `menu-refinement.css` mantém os refinamentos complementares de navegação e apresentação em uma segunda requisição. Execute `scripts/check-site.py` para o inventário exato e gzip estimado.
 - O núcleo de recibos possui contratos JSDoc verificados com TypeScript estrito: `npx --yes --package typescript@5.9.3 tsc --project tsconfig.check.json`. Essa verificação cobre o núcleo, não todos os módulos DOM.
 - Assets exigem revalidação. O currículo também usa uma nova URL para não depender da expiração de caches imutáveis anteriores.
 
