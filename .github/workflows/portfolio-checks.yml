@@ -13,29 +13,32 @@ concurrency:
   group: portfolio-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+env:
+  NODE_VERSION: '24'
+
 jobs:
   verify:
+    name: Static checks and contracts
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: '24'
+          node-version: ${{ env.NODE_VERSION }}
       - name: Install pinned development tools
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: JavaScript syntax
         run: |
           node --check portfolio.js
           node --check portfolio-premium.js
-          node --check interactions/reveal.mjs
-          node --check interactions/certificates.mjs
           for file in interactions/*.mjs; do node --check "$file"; done
           node --check receipt-loader.mjs
           node --check receipt-core.mjs
           node --check receipt-demo.mjs
-          node --check scripts/visual-regression.mjs
+          for file in scripts/*.mjs; do node --check "$file"; done
       - name: Receipt and project regression tests
         run: node --test tests/*.test.mjs
       - name: Generated components
@@ -49,17 +52,16 @@ jobs:
 
   visual:
     name: Responsive visual regression
-    needs: verify
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1.2.2
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: '24'
+          node-version: ${{ env.NODE_VERSION }}
       - name: Install visual QA dependencies
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
@@ -83,18 +85,126 @@ jobs:
           BASELINE_PID=$!
           trap 'kill "$CURRENT_PID" "$BASELINE_PID" 2>/dev/null || true' EXIT
           node scripts/visual-regression.mjs
+      - name: Upload visual regression artifacts
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: portfolio-visual-regression
+          path: artifacts/visual/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  browser:
+    name: Browser behavior and navigation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install browser test dependencies
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium webkit
+      - name: Run browser behavior and navigation checks
+        run: |
+          set -euo pipefail
+          python3 scripts/serve-audit.py --port 4173 --directory . >/tmp/portfolio-browser.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
           node scripts/browser-behavior.mjs
           node scripts/navigation-stability.mjs
           node scripts/case-reading.mjs
-          AUDIT_STATUS=0
-          node scripts/a11y-audit.mjs || AUDIT_STATUS=$?
-          node scripts/performance-audit.mjs || AUDIT_STATUS=$?
-          exit "$AUDIT_STATUS"
-      - name: Upload visual QA artifacts
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+
+  accessibility:
+    name: WCAG 2.2 AA automated audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          name: portfolio-visual-qa
-          path: artifacts/
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install accessibility audit dependencies
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium webkit
+      - name: Run accessibility audit
+        run: |
+          set -euo pipefail
+          python3 scripts/serve-audit.py --port 4173 --directory . >/tmp/portfolio-a11y.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          node scripts/a11y-audit.mjs
+      - name: Upload accessibility report
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: portfolio-accessibility-report
+          path: artifacts/audit/accessibility.json
           if-no-files-found: ignore
           retention-days: 14
+
+  performance:
+    name: Lighthouse performance and SEO
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install Lighthouse dependencies
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Run Lighthouse on both public pages
+        run: |
+          set -euo pipefail
+          python3 scripts/serve-audit.py --port 4173 --directory . >/tmp/portfolio-lighthouse.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          node scripts/performance-audit.mjs
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: portfolio-lighthouse-reports
+          path: artifacts/audit/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  quality-gate:
+    name: Portfolio quality gate
+    if: always()
+    needs: [verify, visual, browser, accessibility, performance]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require every validation job to pass
+        env:
+          VERIFY_RESULT: ${{ needs.verify.result }}
+          VISUAL_RESULT: ${{ needs.visual.result }}
+          BROWSER_RESULT: ${{ needs.browser.result }}
+          ACCESSIBILITY_RESULT: ${{ needs.accessibility.result }}
+          PERFORMANCE_RESULT: ${{ needs.performance.result }}
+        run: |
+          set -euo pipefail
+          printf 'Static checks: %s\n' "$VERIFY_RESULT"
+          printf 'Visual regression: %s\n' "$VISUAL_RESULT"
+          printf 'Browser behavior: %s\n' "$BROWSER_RESULT"
+          printf 'Accessibility: %s\n' "$ACCESSIBILITY_RESULT"
+          printf 'Lighthouse: %s\n' "$PERFORMANCE_RESULT"
+          for result in "$VERIFY_RESULT" "$VISUAL_RESULT" "$BROWSER_RESULT" "$ACCESSIBILITY_RESULT" "$PERFORMANCE_RESULT"; do
+            if [ "$result" != "success" ]; then
+              echo "::error::Portfolio validation failed or was skipped."
+              exit 1
+            fi
+          done
+          echo "All portfolio quality checks passed."
