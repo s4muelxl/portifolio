@@ -41,6 +41,9 @@ As folhas antigas `portfolio.css`, `portfolio-experience.css`, `portfolio-premiu
 - Layouts com dimensões reservadas para imagens e fallback para fontes do sistema.
 - Fontes hospedadas no próprio site, com subconjuntos latinos e preload. Fira Code usa carregamento opcional para evitar troca tardia em conexões lentas. Não há requisições de fontes a serviços externos.
 - Links canônicos e Open Graph mantidos em `www.s4muelxl.com`.
+- Dados estruturados `Person` incluem ocupação acadêmica e perfis oficiais em GitHub e LinkedIn.
+- HTML revalida com frequência; assets estáticos usam cache de CDN com TTL controlado e fontes WOFF2 versionadas por hash usam cache imutável.
+- CSP restringe folhas de estilo a recursos locais e mantém a permissão de estilos inline apenas para atributos dinâmicos exigidos pela interface.
 - Monograma vetorial SA e apresentações distintas: celular para NEXO, janela desktop para Cabeça de Gelo e contexto de cliente para BMI9.
 - Áreas expansíveis com decisões técnicas e três diagramas de arquitetura, disponíveis mesmo sem JavaScript.
 - Transições nativas entre documentos nos navegadores que oferecem suporte; links e histórico seguem o comportamento normal.
@@ -67,7 +70,7 @@ node scripts/sync-projects.mjs
 
 Os resumos dos cinco cases vêm de `data/projects.mjs`: problema, contribuição pessoal e evidência. O conteúdo completo fica em `components/cases/*.html` e é gerado dentro de painéis nativos `<details>`, disponíveis sem JavaScript. Links para galerias, demonstração e código permanecem visíveis fora dos painéis.
 
-O workflow `Portfolio checks` executa essas verificações em pushes e pull requests. Ele não utiliza segredos nem interfere na publicação pela Vercel.
+O workflow `Portfolio checks` executa verificações estáticas, regressão visual responsiva, comportamento em Chromium/WebKit, auditoria axe e Lighthouse em jobs independentes; `Portfolio quality gate` agrega os resultados e falha se qualquer etapa falhar. O workflow não utiliza segredos. A publicação pela Vercel continua ligada à branch `main`; configure a proteção da branch para exigir `Portfolio quality gate` antes do merge.
 O runner é Ubuntu 24.04, fixado para evitar mudanças implícitas de sistema operacional nas comparações. Revisões antigas do mesmo PR são canceladas quando usam o grupo de concorrência do workflow.
 
 ## Verificação de 25/10/2026
