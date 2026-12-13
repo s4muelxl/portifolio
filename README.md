@@ -81,7 +81,7 @@ O runner é Ubuntu 24.04, fixado para evitar mudanças implícitas de sistema op
 - `scripts/case-reading.mjs` verifica os cinco cases em quatro larguras, abertura por teclado, links de evidência, reflow e leitura sem JavaScript, com capturas dos resumos e detalhes para revisão.
 - `scripts/navigation-stability.mjs` testa a altura do cabeçalho antes/depois da chegada do módulo, links sem JavaScript, foco ao cruzar o breakpoint e retorno do foco após download, em Chromium/WebKit.
 - Os testes de navegador também cobrem erro de imagem no lightbox, modo inicial inválido, economia de dados e ausência de requisições ao Google Fonts.
-- CSS/JavaScript locais: aproximadamente 108 kB de fonte publicada. A folha consolidada substitui três requisições CSS por uma, preservando a ordem da cascata. Execute `scripts/check-site.py` para o inventário exato e gzip estimado.
+- CSS/JavaScript locais: aproximadamente 116 kB de fonte publicada, incluindo `menu-refinement.css` e os módulos de interação. A folha consolidada substitui três requisições CSS por uma, preservando a ordem da cascata. Execute `scripts/check-site.py` para o inventário exato e gzip estimado.
 - O núcleo de recibos possui contratos JSDoc verificados com TypeScript estrito: `npx --yes --package typescript@5.9.3 tsc --project tsconfig.check.json`. Essa verificação cobre o núcleo, não todos os módulos DOM.
 - Assets exigem revalidação. O currículo também usa uma nova URL para não depender da expiração de caches imutáveis anteriores.
 
