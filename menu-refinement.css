@@ -340,3 +340,5 @@ main>.section .section-heading .mono-label::before{content:"";width:6px;height:6
  #contato .contact-panel::after{right:8px;bottom:10px;font-size:88px}
 }
 @media(prefers-reduced-motion:reduce){#contato .contact-panel::after{transform:none}}
+
+/* [visual-update] Approved editorial typography and responsive contact treatment. */
