@@ -196,8 +196,11 @@ jobs:
           PERFORMANCE_RESULT: ${{ needs.performance.result }}
         run: |
           set -euo pipefail
-          printf 'Static checks: %s\\nVisual regression: %s\\nBrowser behavior: %s\\nAccessibility: %s\\nLighthouse: %s\\n' \\
-            "$VERIFY_RESULT" "$VISUAL_RESULT" "$BROWSER_RESULT" "$ACCESSIBILITY_RESULT" "$PERFORMANCE_RESULT"
+          printf 'Static checks: %s\n' "$VERIFY_RESULT"
+          printf 'Visual regression: %s\n' "$VISUAL_RESULT"
+          printf 'Browser behavior: %s\n' "$BROWSER_RESULT"
+          printf 'Accessibility: %s\n' "$ACCESSIBILITY_RESULT"
+          printf 'Lighthouse: %s\n' "$PERFORMANCE_RESULT"
           for result in "$VERIFY_RESULT" "$VISUAL_RESULT" "$BROWSER_RESULT" "$ACCESSIBILITY_RESULT" "$PERFORMANCE_RESULT"; do
             if [ "$result" != "success" ]; then
               echo "::error::Portfolio validation failed or was skipped."
