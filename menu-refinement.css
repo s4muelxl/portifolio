@@ -302,43 +302,104 @@
 
 /* approved baseline marker: the visual refresh was validated in PR #19 */
 
-
-/* Editorial engineering details and mobile-safe contact artwork. */
-.hero-main{position:relative}
-.hero-main::after{content:"<build • learn • iterate />";display:block;width:fit-content;max-width:100%;margin-top:clamp(24px,4vw,44px);padding:8px 11px;border:1px solid rgb(255 255 255/.12);border-radius:5px;color:#777;background:linear-gradient(90deg,rgb(255 255 255/.045),transparent);font:400 10px/1.5 var(--mono);letter-spacing:.045em}
-main>.section .section-heading{position:relative;padding-top:18px;border-top:1px solid rgb(255 255 255/.13)}
-main>.section .section-heading::before{content:"";position:absolute;top:-2px;left:0;width:42px;height:3px;background:#bdbdbd}
-main>.section .section-heading .mono-label{display:flex;align-items:center;gap:10px}
-main>.section .section-heading .mono-label::before{content:"";width:6px;height:6px;flex:0 0 6px;border:1px solid #929292;transform:rotate(45deg)}
-#contato .contact-panel{isolation:isolate;overflow:hidden;border:1px solid rgb(255 255 255/.08);background:radial-gradient(ellipse at 94% 8%,rgb(0 0 0/.055),transparent 35%),linear-gradient(135deg,#f2f2ef,#e8e8e5)}
-#contato .contact-panel::before{content:"LET’S CONNECT  /  2026";position:absolute;top:clamp(16px,3vw,30px);right:clamp(18px,4vw,46px);z-index:0;color:rgb(0 0 0/.34);font:500 9px/1.4 var(--mono);letter-spacing:.12em;pointer-events:none}
-#contato .contact-panel::after{right:clamp(14px,4.5vw,58px);bottom:clamp(10px,2vw,24px);z-index:0;color:rgb(0 0 0/.065);font-size:clamp(112px,20vw,292px);line-height:.82;letter-spacing:-.1em;transform:rotate(-8deg)}
-#contato .contact-panel>div{position:relative;z-index:1;min-width:0}
-#contato .contact-panel .mono-label{display:flex;align-items:center;gap:10px;color:#555}
-#contato .contact-panel .mono-label::before{content:"";width:7px;height:7px;border-radius:50%;background:#171717;box-shadow:0 0 0 4px rgb(0 0 0/.08)}
-#contato .contact-panel h2{max-width:13ch;color:#111;text-wrap:balance}
-#contato .contact-panel p:not(.mono-label){max-width:62ch;color:#454545}
-#contato .contact-actions{position:relative;z-index:2;gap:9px}
-#contato .contact-actions .button{min-width:0;overflow-wrap:anywhere}
-#contato .contact-actions .button-light{border-color:#111;background:#111;color:#fff}
-#contato .contact-actions .button-light::after{content:"↗";flex:0 0 auto;margin-left:12px}
-#contato .contact-actions .button-dark{border-color:rgb(0 0 0/.22);color:#171717}
-#contato .contact-actions .button-dark:hover{border-color:#111;background:rgb(0 0 0/.06)}
-@media(max-width:760px){
- .hero-main::after{margin-top:24px;font-size:9px}
- main>.section .section-heading{padding-top:14px}
- #contato .contact-panel{padding:clamp(24px,7vw,34px) clamp(18px,5vw,26px)}
- #contato .contact-panel::before{top:12px;right:14px;font-size:8px}
- #contato .contact-panel::after{right:12px;bottom:12px;font-size:clamp(88px,24vw,142px)}
- #contato .contact-panel h2{max-width:15ch;padding-right:0;font-size:clamp(30px,8vw,40px);overflow-wrap:normal}
- #contato .contact-panel p:not(.mono-label){max-width:100%;overflow-wrap:anywhere}
- #contato .contact-actions{display:grid;grid-template-columns:minmax(0,1fr);width:100%}
- #contato .contact-actions .button{width:100%;min-height:50px;justify-content:space-between;padding-inline:16px}
+/* Mobile menu refinement — preserve the original site typography. */
+@media (max-width: 1080px) {
+  @media (scripting: enabled) {
+    :root .nav-menu {
+      border-top: 1px solid rgb(255 255 255 / 0.08);
+    }
+    :root .nav-menu .nav-link {
+      min-width: 0;
+      color: #c4c4c4;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    :root .nav-menu .nav-link-title {
+      text-wrap: balance;
+    }
+    :root .nav-menu .nav-link.active .nav-link-title {
+      color: #f2f2f2;
+    }
+    :root .nav-menu .nav-link.active::before {
+      box-shadow: 0 0 0 4px rgb(255 255 255 / 0.055);
+    }
+    :root .mobile-menu-head {
+      padding-bottom: clamp(22px, 4vw, 34px);
+      border-bottom: 1px solid #262626;
+    }
+    :root .mobile-menu-count {
+      color: #a0a0a0;
+    }
+    :root .mobile-menu-links {
+      border-bottom: 1px solid #262626;
+    }
+    :root .mobile-menu-actions a {
+      min-width: 0;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    :root .mobile-menu-actions a:focus-visible,
+    :root .nav-menu .nav-link:focus-visible {
+      outline: 2px solid #dedede;
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
+    :root .mobile-menu-note {
+      color: #9a9a9a;
+    }
+  }
 }
-@media(max-width:380px){
- #contato .contact-panel::before{letter-spacing:.07em}
- #contato .contact-panel::after{right:8px;bottom:10px;font-size:88px}
+@media (hover: hover) and (max-width: 1080px) and (prefers-reduced-motion: no-preference) {
+  .nav-menu .nav-link {
+    transition: color 180ms ease, background-color 180ms ease;
+  }
+  .nav-menu .nav-link:hover .nav-link-title {
+    transform: translateX(5px);
+  }
+  .mobile-menu-actions a:hover {
+    color: #f5f5f5;
+  }
 }
-@media(prefers-reduced-motion:reduce){#contato .contact-panel::after{transform:none}}
+@media (hover: none) and (max-width: 1080px) {
+  .nav-menu .nav-link:active .nav-link-title {
+    color: #fff;
+    transform: translateX(3px);
+  }
+  .mobile-menu-actions a:active {
+    background-color: rgb(255 255 255 / 0.045);
+  }
+}
+@media (max-width: 760px) {
+  @media (scripting: enabled) {
+    :root .nav-menu {
+      padding-bottom: max(24px, env(safe-area-inset-bottom));
+    }
+    :root .nav-menu .nav-link {
+      grid-template-columns: 38px minmax(0, 1fr);
+      padding-block: clamp(16px, 4.2vw, 21px);
+      padding-right: 8px;
+      font-size: clamp(23px, 7vw, 28px);
+      line-height: 1.08;
+    }
+    :root .nav-menu .nav-link-title {
+      overflow-wrap: anywhere;
+    }
+    :root .mobile-menu-actions {
+      gap: 12px;
+    }
+    :root .mobile-menu-actions a {
+      min-height: 54px;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-menu .nav-link,
+  .nav-menu .nav-link-title,
+  .mobile-menu-actions a,
+  .mobile-menu-actions a span {
+    transition: none !important;
+    transform: none !important;
+  }
+}
 
-/* [visual-update] Approved editorial typography and responsive contact treatment. */
+/* [visual-update] Approved mobile menu refinement; original site typography restored. */
