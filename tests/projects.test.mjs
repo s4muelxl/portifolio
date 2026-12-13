@@ -51,7 +51,7 @@ test('a navegação redundante de projetos não é renderizada',async()=>{
 
 test('hero prioriza proposta, foto e duas ações sem resumo redundante',async()=>{
   const home=await readFile(new URL('index.html',root),'utf8');
-  assert.ok(home.includes('Construo aplicações que organizam rotinas, automatizam operações e conectam pessoas.'));
+  assert.ok(home.includes('Desenvolvimento de software, dados e IA aplicados a problemas reais.'));
   assert.ok(home.includes('Universidade São Judas Tadeu'));
   assert.equal(home.includes('class="recruiter-signal"'),false);
   assert.equal(home.includes('class="profile-summary'),false);

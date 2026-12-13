@@ -2,7 +2,7 @@
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
-import gzip, re, hashlib
+import gzip, re, hashlib, json
 
 ROOT = Path(__file__).resolve().parent.parent
 VOID = {'area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr'}
@@ -36,6 +36,17 @@ class Page(HTMLParser):
         for capture in self.capture:capture[2].append(data)
 
 def run():
+    config=json.loads((ROOT/'vercel.json').read_text())
+    rules={rule['source']:{header['key']:header['value'] for header in rule.get('headers',[])} for rule in config.get('headers',[])}
+    csp=rules['/(.*)']['Content-Security-Policy']
+    assert "style-src 'self';" in csp and "style-src-elem 'self';" in csp
+    assert "style-src-attr 'unsafe-inline';" in csp
+    assert "style-src 'self' 'unsafe-inline'" not in csp
+    assert 's-maxage=60' in rules['/']['Cache-Control']
+    assert 's-maxage=604800' in rules['/assets/(.*)']['Cache-Control']
+    assert 'immutable' in rules['/assets/fonts/(.*).woff2']['Cache-Control']
+    print('Vercel headers: CSP and cache lifetimes valid.')
+
     pages={}
     for name in ['index.html','projetos.html']:
         page=Page();page.feed((ROOT/name).read_text());pages[name]=page
@@ -58,7 +69,7 @@ def run():
             assert (ROOT/target).is_file(),(name,'link local ausente',link)
             if parsed.fragment and target in pages:assert unquote(parsed.fragment) in pages[target].ids,(name,'âncora ausente',link)
         print(f'{name}: conteúdo essencial, links, recursos e estrutura válidos.')
-    resources=['portfolio.bundle.css','portfolio.js','portfolio-premium.js','receipt-loader.mjs','receipt-core.mjs','receipt-demo.mjs','data/gallery-data.mjs',*[str(path.relative_to(ROOT)) for path in sorted((ROOT/'interactions').glob('*.mjs'))]]
+    resources=['portfolio.bundle.css','menu-refinement.css','portfolio.js','portfolio-premium.js','receipt-loader.mjs','receipt-core.mjs','receipt-demo.mjs','data/gallery-data.mjs',*[str(path.relative_to(ROOT)) for path in sorted((ROOT/'interactions').glob('*.mjs'))]]
     # Inspect CSS dependencies too: HTML-only checks miss local fonts and imports.
     for resource in resources:
         if not resource.endswith('.css'): continue
@@ -70,10 +81,10 @@ def run():
         assert hashlib.sha256(font.read_bytes()).hexdigest()[:12] in font.name,('fonte sem hash válido',font.name)
         assert font.read_bytes()[:4]==b'wOF2',('fonte WOFF2 inválida',font.name)
     total=sum((ROOT/file).stat().st_size for file in resources)
-    assert total<110_000,('orçamento de CSS/JS excedido',total)
+    assert total<120_000,('orçamento de CSS/JS excedido',total)
     for file in resources:
         data=(ROOT/file).read_bytes()
         print(f'{file}: {len(data)} bytes; gzip estimado {len(gzip.compress(data))} bytes')
-    print(f'CSS + JavaScript: {total} bytes de fonte; orçamento 110000 bytes. Isto não mede latência nem Core Web Vitals.')
+    print(f'CSS + JavaScript: {total} bytes de fonte; orçamento 120000 bytes. Isto não mede latência nem Core Web Vitals.')
 
 if __name__=='__main__':run()
