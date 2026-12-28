@@ -51,7 +51,7 @@ def run():
     for name in ['index.html','projetos.html']:
         page=Page();page.feed((ROOT/name).read_text());pages[name]=page
     required_copy={
-        'index.html':['Samuel Alves','NEXO','Cabeça de Gelo','BMI9','SaberX','Gerador de Recibos','Bacharelado em Engenharia de Software','Universidade São Judas Tadeu (USJT)'],
+        'index.html':['Samuel Alves','NEXO','Cabeça de Gelo','BMI9','SaberX','Gerador de Recibos','MÉTODO DE ENGENHARIA','Responsabilidades bem definidas.','Validar faz parte de desenvolver.','Qualidade também é usabilidade.','Bacharelado em Engenharia de Software','Universidade São Judas Tadeu (USJT)'],
         'projetos.html':['NEXO','Cabeça de Gelo','BMI9','SaberX','Gerador de Recibos']
     }
     for name,page in pages.items():
