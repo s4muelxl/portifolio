@@ -4,7 +4,7 @@ Portfólio publicado em **https://www.s4muelxl.com**, com página inicial e estu
 
 ## Estrutura ativa
 
-- `index.html`: apresentação, projetos, competências, 15 cursos/certificações, formação e contato.
+- `index.html`: apresentação, projetos, seção de método de engenharia, competências, 15 cursos/certificações, formação e contato.
 - `projetos.html`: contexto, decisões técnicas, implementação e validação dos cinco projetos.
 - `styles/`: tokens, fundamentos, componentes e apresentação em arquivos legíveis; a ordem da cascata é explícita em `scripts/build-css.mjs`.
 - `portfolio.bundle.css`: folha gerada e publicada nas duas páginas. Não editar diretamente; execute `npm run build:css` após alterar `styles/`.
@@ -28,6 +28,7 @@ As folhas antigas `portfolio.css`, `portfolio-experience.css`, `portfolio-premiu
 ## Experiência e acessibilidade
 
 - Identidade monocromática e conteúdo profissional original preservado.
+- A seção `MÉTODO DE ENGENHARIA` explicita três critérios presentes no processo: separação de responsabilidades, validação automatizada e experiência acessível/responsiva.
 - Cabeçalho desktop e menu para larguras até 1080px, com um único controle abrir/fechar, Escape, foco contido e restauração de foco.
 - Títulos e links para chegar diretamente a cada estudo de caso.
 - NEXO e Cabeça de Gelo identificam código privado; não direcionam visitantes a arquivos inacessíveis.
