@@ -405,3 +405,82 @@
 /* [visual-update] Approved mobile menu refinement; original site typography restored. */
 
 /* Approved menu interaction and focus-state visual update. */
+
+/* Engineering practice section: restrained editorial cards, responsive by default. */
+.engineering-practice-wrap {
+  margin-top: clamp(76px, 10vw, 132px);
+  padding-top: clamp(42px, 6vw, 72px);
+  border-top: 1px solid #303030;
+}
+.practice-heading {
+  max-width: 760px;
+  margin-bottom: 30px;
+}
+.practice-heading .mono-label {
+  margin-bottom: 16px;
+}
+.practice-heading h2 {
+  max-width: 720px;
+  margin: 0;
+  color: #f1f1f1;
+  font-size: clamp(28px, 3.5vw, 44px);
+  line-height: 1.08;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.practice-heading > p:last-child {
+  max-width: 620px;
+  margin: 16px 0 0;
+  color: #aaa;
+  font-size: 13px;
+  line-height: 1.85;
+}
+.engineering-practice {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid #303030;
+  border-radius: 14px;
+  background: #303030;
+}
+.engineering-practice article {
+  min-width: 0;
+  padding: clamp(20px, 2.5vw, 30px);
+  background: #0d0d0d;
+}
+.engineering-practice .practice-index {
+  display: block;
+  margin-bottom: 24px;
+  color: #888;
+  font: 400 9px/1.6 var(--mono);
+  letter-spacing: .08em;
+}
+.engineering-practice h3 {
+  margin: 0 0 12px;
+  color: #eee;
+  font-size: clamp(17px, 1.8vw, 21px);
+  line-height: 1.3;
+  letter-spacing: -.03em;
+}
+.engineering-practice p {
+  margin: 0;
+  color: #aaa;
+  font-size: 12px;
+  line-height: 1.85;
+}
+@media (max-width: 760px) {
+  .engineering-practice-wrap {
+    margin-top: 72px;
+    padding-top: 38px;
+  }
+  .engineering-practice {
+    grid-template-columns: 1fr;
+  }
+  .engineering-practice article {
+    padding: 22px;
+  }
+  .engineering-practice .practice-index {
+    margin-bottom: 14px;
+  }
+}
